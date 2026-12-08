@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>我的全栈项目</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; text-align: center; padding-top: 100px; }
+        .card { background: white; width: 400px; margin: 0 auto; padding: 40px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; }
+        p { color: #666; }
+        button { background-color: #1890ff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; margin-top: 20px;}
+        button:hover { background-color: #40a9ff; }
+        #result { margin-top: 20px; color: #52c41a; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🎉 前端页面加载成功！</h1>
+        <p>这是一个独立的 HTML 文件，被 FastAPI 挂载了。</p>
+        <button onclick="getData()">点击调用后端 API</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function getData() {
+            document.getElementById('result').innerText = '正在请求后端...';
+            try {
+                // 这里请求我们的后端接口
+                const response = await fetch('/api/data');
+                const data = await response.json();
+                document.getElementById('result').innerText = '后端返回: ' + data.message;
+            } catch (error) {
+                document.getElementById('result').innerText = '请求失败，请检查后端。';
+            }
+        }
+    </script>
+</body>
+</html>
