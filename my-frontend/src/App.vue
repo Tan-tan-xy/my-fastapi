@@ -22,7 +22,7 @@ const fetchData = async () => {
   message.value = '正在请求后端...'
   try {
     // 这里的地址是你本地后端跑起来的地址
-    const res = await fetch('http://127.0.0.1:8000/api/data')
+    const res = await fetch('/api/data')
     const data = await res.json()
     message.value = data.message
   } catch (error) {
