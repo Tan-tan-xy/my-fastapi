@@ -1,0 +1,7 @@
+fastapi==0.165.2
+uvicorn==0.56.0
+pydantic==2.14.4
+
+# 接数据库时再放开（venv 里已经装好）
+# SQLAlchemy==2.1.10
+# PyMySQL==1.2.4
