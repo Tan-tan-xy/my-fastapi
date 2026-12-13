@@ -1,1 +1,0 @@
-import{S as e}from"./index-CgfSB5ti.js";function t(t,n=null){let r=e(n),i=e(!0),a=e(``);async function o(){i.value=!0,a.value=``;try{r.value=await t()}catch(e){a.value=e.message}finally{i.value=!1}}return{data:r,loading:i,error:a,run:o}}export{t};
