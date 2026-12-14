@@ -41,6 +41,7 @@ defineProps({
   gap: 0.9rem;
   padding: 4.5rem 1rem;
   border: 1px dashed rgba(168, 236, 255, 0.14);
+  border-radius: 18px;
   font-size: 0.82rem;
   letter-spacing: 0.16em;
   color: rgba(157, 178, 205, 0.7);

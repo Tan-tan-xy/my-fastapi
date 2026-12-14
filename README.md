@@ -16,7 +16,7 @@ my-fastapi/
 │   ├── health.py           #   GET  /api/health
 │   ├── profile.py          #   GET  /api/profile
 │   ├── projects.py         #   GET  /api/projects
-│   ├── diaries.py          #   GET  /api/diaries、/api/diaries/{id}
+│   ├── logs.py             #   GET  /api/logs、/api/logs/{id}
 │   └── contact.py          #   POST /api/contact
 ├── content/
 │   └── seed.py             # 站点内容（现在放内存，以后换成数据库查询）
@@ -38,28 +38,16 @@ my-fastapi/
         │   ├── SiteNav.vue
         │   ├── HeroSection.vue    # 首屏大标题 + HUD 面板
         │   ├── SectionHeading.vue
-        │   ├── ProjectCard.vue
-        │   ├── DiaryCard.vue
+        │   ├── ProjectCard.vue    # 作品卡：悬停向下展开
+        │   ├── LogCard.vue        # 日志行：悬停向下展开
         │   ├── StatePanel.vue     # 加载 / 失败 / 空态
         │   └── SiteFooter.vue
         └── views/
-            ├── HomeView.vue
+            ├── HomeView.vue       # 首屏滚轮吸附到「关于我」
             ├── WorksView.vue
-            ├── DiariesView.vue
-            └── DiaryDetail.vue
+            ├── LogsView.vue
+            └── LogDetail.vue
 ```
-
-## 学习文档（想搞懂为什么这么写）
-
-`docs/` 下有四章教学，全部以本仓库代码为教材，带文件名和行号：
-
-| 文件 | 内容 |
-|---|---|
-| [docs/00-导读.md](docs/00-导读.md) | 一次请求从浏览器到数据库的完整链路 |
-| [docs/01-前端构建思路.md](docs/01-前端构建思路.md) | 从主视觉图到设计令牌、三层背景、Bento 栅格、组件切分 |
-| [docs/02-注意事项与踩坑.md](docs/02-注意事项与踩坑.md) | 17 个「现象 / 原因 / 做法」的真实坑 |
-| [docs/03-Vue-使用技巧.md](docs/03-Vue-使用技巧.md) | 组合式 API、computed、props、指令、composable、错误清单 |
-| [docs/04-FastAPI-与前端绑定.md](docs/04-FastAPI-与前端绑定.md) | 托管方式、路由拆分、契约、CORS、加新接口实战 |
 
 ## 二、本地跑起来
 
@@ -77,6 +65,8 @@ npm run dev
 开发时前端把 `/api` 代理到 `127.0.0.1:8000`，所以代码里只写相对路径。
 接口文档：<http://127.0.0.1:8000/docs>
 
+> Vite 只监听 `localhost`（IPv6），别用 `127.0.0.1:5173`。
+
 ## 三、构建与部署
 
 ```powershell
@@ -88,8 +78,8 @@ D:\my-fastapi\venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 
 
 打开 <http://127.0.0.1:8000> 就是完整站点。
 
-> 路由用的是 **hash 模式**（`/#/diaries/1`），所以任何静态托管方式刷新都不会 404。
-> 想换成干净路径（`/diaries/1`）：把 `router/index.js` 里的
+> 路由用的是 **hash 模式**（`/#/logs/1`），所以任何静态托管方式刷新都不会 404。
+> 想换成干净路径（`/logs/1`）：把 `router/index.js` 里的
 > `createWebHashHistory` 改成 `createWebHistory`，并在 `main.py` 的静态挂载前加一条
 > 回退到 `index.html` 的路由。
 
@@ -100,23 +90,29 @@ D:\my-fastapi\venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 
 | GET | `/api/health` | 健康检查，返回 `status` 与服务器时间 |
 | GET | `/api/profile` | 站点主人信息（含 socials） |
 | GET | `/api/projects?limit&offset&featured` | 作品分页，`featured=true` 只取精选 |
-| GET | `/api/diaries?limit&offset` | 日记分页（不含正文） |
-| GET | `/api/diaries/{id}` | 日记详情（含 `content_md`） |
+| GET | `/api/logs?limit&offset` | 日志分页（不含正文） |
+| GET | `/api/logs/{id}` | 日志详情（含 `content_md`） |
 | POST | `/api/contact` | 访客留言，201 + `{ ok, id }` |
 
 全部 `snake_case`，分页统一 `{ items, total }`。
 
-## 五、视觉说明
+## 五、视觉与交互
 
 - **配色**取自 `background.jpg` 的《鸣潮》主视觉：深空墨蓝 `#04060d` 打底，
   冰蓝 `#a8ecff` / 潮汐蓝 `#5cc8e8` 做光，紫罗兰 `#9c9cf7` 做过渡，
   香槟金 `#e6cb96` 只在 `PINNED` 这类小标记上点一下。
 - **背景三层**：`background.jpg` 主视觉 → 暗角与径向光晕 → Canvas 光尘（桌面 88 颗 / 手机 32 颗）。
   检测到 `prefers-reduced-motion` 时只画一帧静态图。
+- **圆角**：卡片 20px、HUD 面板 18px、状态块 18px、内嵌小卡 12px。
 - **标志性元素**：1px 细描边、对角 L 形角标（`.corners`）、hover 斜向扫光（`.card::after`）、
   等宽大写小标签（`.eyebrow`）、极细进度条。
+- **悬停展开**：作品卡和日志行默认收起，鼠标移上去用 `grid-template-rows: 0fr → 1fr`
+  向下撑开，文字随后淡入；触屏设备（`@media (hover: none)`）直接常显。
+- **首屏滚轮吸附**：首页在页面顶部向下滚一格，平滑滑到「关于我」那一屏；
+  到了下面向上滚不做任何拦截（只在「顶部 + 向下滚」时触发一次）。
 - **字体**：只用系统字体栈（中文几 MB，不做整包加载）。
-- **动效**：滚动进入视口才淡入（`v-reveal`），减少动态效果时全部关闭。
+- **滚动渐入**：`v-reveal` 用 IntersectionObserver + keyframes，
+  动画结束自动摘类，不会压住组件自己的 hover 过渡。
 
 ## 六、常见改动入口
 
@@ -124,13 +120,14 @@ D:\my-fastapi\venv\Scripts\python.exe -m uvicorn main:app --host 0.0.0.0 --port 
 |---|---|
 | 名字 / 简介 / 邮箱 / 社交链接 | `content/seed.py` 的 `PROFILE` |
 | 作品列表 | `content/seed.py` 的 `PROJECTS` |
-| 日记正文 | `content/seed.py` 的 `DIARIES`（`content_md` 用空行分段） |
+| 日志正文 | `content/seed.py` 的 `LOGS`（`content_md` 用空行分段） |
 | 主题色 | `my-frontend/src/style.css` 顶部的 `@theme` |
+| 圆角大小 | `style.css` 里 `.card` / `.hud` 的 `border-radius` |
 | 技能条 | `HomeView.vue` 里的 `SKILLS` 常量 |
 | 页面标题 / 描述 | `my-frontend/index.html` |
 
-> 日记详情现在按「空行分段」渲染纯文本。要支持 Markdown：
-> `npm i marked dompurify`，在 `DiaryDetail.vue` 的 `paragraphs` 处换成
+> 日志详情现在按「空行分段」渲染纯文本。要支持 Markdown：
+> `npm i marked dompurify`，在 `LogDetail.vue` 的 `paragraphs` 处换成
 > `DOMPurify.sanitize(marked.parse(...))` 再 `v-html`。
 
 ## 七、注意

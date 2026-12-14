@@ -170,6 +170,7 @@ function turn(delta) {
   display: grid;
   gap: 1.2rem;
   grid-template-columns: minmax(0, 1fr);
+  align-items: start;
 }
 
 .pager {

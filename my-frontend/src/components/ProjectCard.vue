@@ -25,31 +25,36 @@ const serial = computed(() => String(props.index + 1).padStart(2, '0'))
       <div class="project__top">
         <h3 class="project__title">{{ project.title }}</h3>
         <span v-if="project.featured" class="project__pin">PINNED</span>
+        <span class="project__caret" aria-hidden="true">⌄</span>
       </div>
 
-      <p class="project__summary">{{ project.summary }}</p>
+      <div class="project__reveal">
+        <div class="project__reveal-inner">
+          <p class="project__summary">{{ project.summary }}</p>
 
-      <div class="project__tags">
-        <span v-for="tag in project.tags" :key="tag" class="chip">{{ tag }}</span>
-      </div>
+          <div class="project__tags">
+            <span v-for="tag in project.tags" :key="tag" class="chip">{{ tag }}</span>
+          </div>
 
-      <div class="project__links">
-        <a
-          v-if="project.repo_url"
-          :href="project.repo_url"
-          target="_blank"
-          rel="noreferrer"
-        >
-          源码 <span>↗</span>
-        </a>
-        <a
-          v-if="project.demo_url"
-          :href="project.demo_url"
-          target="_blank"
-          rel="noreferrer"
-        >
-          演示 <span>↗</span>
-        </a>
+          <div class="project__links">
+            <a
+              v-if="project.repo_url"
+              :href="project.repo_url"
+              target="_blank"
+              rel="noreferrer"
+            >
+              源码 <span>↗</span>
+            </a>
+            <a
+              v-if="project.demo_url"
+              :href="project.demo_url"
+              target="_blank"
+              rel="noreferrer"
+            >
+              演示 <span>↗</span>
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   </article>
@@ -98,8 +103,8 @@ const serial = computed(() => String(props.index + 1).padStart(2, '0'))
 
 .project__no {
   position: absolute;
-  right: 1rem;
-  bottom: 0.3rem;
+  right: 1.2rem;
+  bottom: 0.4rem;
   font-family: var(--font-mono);
   font-size: 4.4rem;
   line-height: 1;
@@ -109,8 +114,8 @@ const serial = computed(() => String(props.index + 1).padStart(2, '0'))
 
 .project__frame {
   position: absolute;
-  top: 0.9rem;
-  left: 0.9rem;
+  top: 1rem;
+  left: 1rem;
   width: 16px;
   height: 16px;
   border-top: 1px solid rgba(168, 236, 255, 0.5);
@@ -139,17 +144,17 @@ const serial = computed(() => String(props.index + 1).padStart(2, '0'))
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 1.4rem 1.5rem 1.3rem;
+  padding: 1.35rem 1.5rem 1.2rem;
 }
 
 .project__top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.7rem;
 }
 
 .project__title {
+  flex: 1 1 auto;
   margin: 0;
   font-size: 1rem;
   font-weight: 500;
@@ -165,8 +170,46 @@ const serial = computed(() => String(props.index + 1).padStart(2, '0'))
   padding: 0.15rem 0.4rem;
 }
 
+.project__caret {
+  font-size: 0.8rem;
+  line-height: 1;
+  color: rgba(168, 236, 255, 0.4);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s;
+}
+
+.project:hover .project__caret {
+  transform: rotate(180deg);
+  opacity: 0.7;
+}
+
+/* 向下展开：0fr → 1fr 平滑撑开，文字渐入 */
+.project__reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project__reveal-inner {
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.45s ease 0.08s,
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.08s;
+}
+
+.project:hover .project__reveal,
+.project:focus-within .project__reveal {
+  grid-template-rows: 1fr;
+}
+
+.project:hover .project__reveal-inner,
+.project:focus-within .project__reveal-inner {
+  opacity: 1;
+  transform: none;
+}
+
 .project__summary {
-  margin-top: 0.7rem;
+  margin-top: 0.8rem;
   font-size: 0.82rem;
   line-height: 1.85;
   color: rgba(157, 178, 205, 0.72);
@@ -182,8 +225,7 @@ const serial = computed(() => String(props.index + 1).padStart(2, '0'))
 .project__links {
   display: flex;
   gap: 1.2rem;
-  margin-top: auto;
-  padding-top: 1.2rem;
+  margin-top: 1.1rem;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.18em;
@@ -200,5 +242,20 @@ const serial = computed(() => String(props.index + 1).padStart(2, '0'))
 
 .project__links a:hover {
   color: #fff;
+}
+
+@media (hover: none) {
+  .project__reveal {
+    grid-template-rows: 1fr;
+  }
+
+  .project__reveal-inner {
+    opacity: 1;
+    transform: none;
+  }
+
+  .project__caret {
+    display: none;
+  }
 }
 </style>

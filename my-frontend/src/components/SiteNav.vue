@@ -11,7 +11,7 @@ const menuOpen = ref(false)
 const links = [
   { to: '/', label: '首页', en: 'HOME' },
   { to: '/works', label: '作品', en: 'WORKS' },
-  { to: '/diaries', label: '日记', en: 'DIARIES' },
+  { to: '/logs', label: '日志', en: 'LOGS' },
 ]
 
 function isActive(to) {

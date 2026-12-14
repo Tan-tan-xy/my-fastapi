@@ -1,8 +1,8 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-import DiaryCard from '@/components/DiaryCard.vue'
 import HeroSection from '@/components/HeroSection.vue'
+import LogCard from '@/components/LogCard.vue'
 import SectionHeading from '@/components/SectionHeading.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { site } from '@/stores/site'
@@ -19,11 +19,45 @@ const profile = computed(() => site.profile)
 const featured = computed(() =>
   site.projects.filter((item) => item.featured).slice(0, 2),
 )
-const latest = computed(() => site.diaries.slice(0, 3))
+const latest = computed(() => site.logs.slice(0, 3))
 const stats = computed(() => ({
   works: site.projectTotal,
-  diaries: site.diaryTotal,
+  logs: site.logTotal,
 }))
+
+/* ─── 滚轮吸附 ────────────────────────────────────────────
+   在首屏向下滚一格，自动平滑滑到「关于我」那一屏；
+   到了下面再往上滚不做任何拦截（只在页面顶部、且向下滚时响应）。
+*/
+const aboutRef = ref(null)
+let armed = true
+let rearmTimer = 0
+
+function onWheel(event) {
+  if (!armed || event.deltaY <= 0) return
+  if (window.scrollY > 8) return
+
+  const about = aboutRef.value
+  if (!about) return
+
+  armed = false
+  event.preventDefault()
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const top = about.getBoundingClientRect().top + window.scrollY - 76
+  window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' })
+
+  clearTimeout(rearmTimer)
+  rearmTimer = window.setTimeout(() => {
+    armed = true
+  }, 1400)
+}
+
+onMounted(() => window.addEventListener('wheel', onWheel, { passive: false }))
+onBeforeUnmount(() => {
+  window.removeEventListener('wheel', onWheel)
+  clearTimeout(rearmTimer)
+})
 </script>
 
 <template>
@@ -37,7 +71,7 @@ const stats = computed(() => ({
     </div>
 
     <template v-if="profile">
-      <section class="section">
+      <section id="about" ref="aboutRef" class="section">
         <div class="shell">
           <SectionHeading index="01" title="关于我" en="PROFILE / SIGNAL" />
 
@@ -48,7 +82,7 @@ const stats = computed(() => ({
 
               <div class="about__now">
                 <span class="about__now-label">NOW</span>
-                <p>在把主页从模板拆成自己的样子，同时给后端接上数据库。</p>
+                <p>这个站正在收尾：前端在补交互细节，后端准备把内存数据换成 SQLite。</p>
               </div>
 
               <dl class="about__meta">
@@ -117,14 +151,14 @@ const stats = computed(() => ({
             <article v-reveal="80" class="card bento__logs pad">
               <div class="cardhead">
                 <p class="eyebrow">// 004 LOG</p>
-                <RouterLink to="/diaries" class="more">全部 →</RouterLink>
+                <RouterLink to="/logs" class="more">全部 →</RouterLink>
               </div>
 
               <ul class="logs">
-                <li v-for="diary in latest" :key="diary.id">
-                  <RouterLink :to="`/diaries/${diary.id}`">
-                    <time>{{ diary.published_at.slice(5) }}</time>
-                    <span>{{ diary.title }}</span>
+                <li v-for="log in latest" :key="log.id">
+                  <RouterLink :to="`/logs/${log.id}`">
+                    <time>{{ log.published_at.slice(5) }}</time>
+                    <span>{{ log.title }}</span>
                   </RouterLink>
                 </li>
               </ul>
@@ -159,12 +193,14 @@ const stats = computed(() => ({
       <section class="section section--last">
         <div class="shell">
           <SectionHeading index="02" title="最近在写" en="LATEST LOG" />
-          <DiaryCard
-            v-for="(diary, index) in site.diaries.slice(0, 3)"
-            :key="diary.id"
-            :diary="diary"
-            :index="index"
-          />
+          <div class="latest">
+            <LogCard
+              v-for="(log, index) in latest"
+              :key="log.id"
+              :log="log"
+              :index="index"
+            />
+          </div>
         </div>
       </section>
     </template>
@@ -230,6 +266,7 @@ const stats = computed(() => ({
   margin-top: 1.5rem;
   padding: 0.85rem 1rem;
   border-left: 1px solid rgba(168, 236, 255, 0.28);
+  border-radius: 0 10px 10px 0;
   background: linear-gradient(90deg, rgba(168, 236, 255, 0.05), transparent);
 }
 
@@ -306,11 +343,14 @@ const stats = computed(() => ({
   height: 2px;
   margin-top: 0.55rem;
   background: rgba(168, 236, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
 }
 
 .skills__track i {
   display: block;
   height: 100%;
+  border-radius: 999px;
   background: linear-gradient(90deg, #5cc8e8, #9c9cf7);
   box-shadow: 0 0 12px rgba(92, 200, 232, 0.6);
 }
@@ -333,6 +373,7 @@ const stats = computed(() => ({
   gap: 1rem;
   padding: 1.1rem 1.2rem;
   border: 1px solid rgba(168, 236, 255, 0.1);
+  border-radius: 12px;
   background: rgba(168, 236, 255, 0.02);
 }
 
@@ -364,7 +405,7 @@ const stats = computed(() => ({
   margin-top: 0.7rem;
 }
 
-/* ── 日记 ── */
+/* ── 日志快捷列表 ── */
 .logs {
   margin: 0;
   padding: 0;
@@ -395,6 +436,13 @@ const stats = computed(() => ({
   font-size: 0.82rem;
   letter-spacing: 0.06em;
   color: rgba(234, 244, 255, 0.8);
+}
+
+/* ── 最近在写 ── */
+.latest {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(168, 236, 255, 0.08);
 }
 
 /* ── 联系 ── */
@@ -436,6 +484,7 @@ const stats = computed(() => ({
   letter-spacing: 0.16em;
   color: rgba(234, 244, 255, 0.8);
   border: 1px solid rgba(168, 236, 255, 0.16);
+  border-radius: 10px;
   transition: border-color 0.35s, color 0.35s, box-shadow 0.35s;
 }
 

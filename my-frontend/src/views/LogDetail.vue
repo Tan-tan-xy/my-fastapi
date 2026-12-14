@@ -8,19 +8,19 @@ import { useAsync } from '@/composables/useAsync'
 
 const route = useRoute()
 
-const { data: diary, loading, error, run } = useAsync(() =>
-  apiGet(`/api/diaries/${route.params.id}`),
+const { data: log, loading, error, run } = useAsync(() =>
+  apiGet(`/api/logs/${route.params.id}`),
 )
 
 onMounted(run)
 
 /* 正文按空行分段落渲染；要支持 Markdown 就在这里接 marked + DOMPurify */
 const paragraphs = computed(() =>
-  (diary.value?.content_md ?? '').split(/\n{2,}/).filter(Boolean),
+  (log.value?.content_md ?? '').split(/\n{2,}/).filter(Boolean),
 )
 
 const date = computed(() => {
-  const [year, month, day] = (diary.value?.published_at ?? '').slice(0, 10).split('-')
+  const [year, month, day] = (log.value?.published_at ?? '').slice(0, 10).split('-')
   return `${year}.${month}.${day}`
 })
 </script>
@@ -28,16 +28,16 @@ const date = computed(() => {
 <template>
   <section class="detail">
     <div class="shell detail__shell">
-      <RouterLink to="/diaries" class="back">← 返回日记</RouterLink>
+      <RouterLink to="/logs" class="back">← 返回日志</RouterLink>
 
       <StatePanel v-if="loading || error" :loading="loading" :error="error" />
 
-      <article v-else-if="diary" class="detail__article">
+      <article v-else-if="log" class="detail__article">
         <header class="head">
-          <p class="eyebrow">// LOG · {{ date }}</p>
-          <h1 class="head__title title-lit">{{ diary.title }}</h1>
+          <p class="eyebrow">// DEV LOG · {{ date }}</p>
+          <h1 class="head__title title-lit">{{ log.title }}</h1>
           <div class="head__tags">
-            <span v-for="tag in diary.tags" :key="tag" class="chip">{{ tag }}</span>
+            <span v-for="tag in log.tags" :key="tag" class="chip">{{ tag }}</span>
           </div>
         </header>
 
@@ -49,7 +49,7 @@ const date = computed(() => {
 
         <footer class="foot">
           <span class="foot__mark">END OF LOG</span>
-          <RouterLink to="/diaries" class="btn">全部日记</RouterLink>
+          <RouterLink to="/logs" class="btn">全部日志</RouterLink>
         </footer>
       </article>
     </div>

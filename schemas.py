@@ -35,7 +35,7 @@ class ProjectPage(BaseModel):
     total: int
 
 
-class DiaryItem(BaseModel):
+class LogItem(BaseModel):
     id: int
     title: str
     excerpt: str
@@ -43,12 +43,12 @@ class DiaryItem(BaseModel):
     tags: list[str] = Field(default_factory=list)
 
 
-class DiaryDetail(DiaryItem):
+class LogDetail(LogItem):
     content_md: str
 
 
-class DiaryPage(BaseModel):
-    items: list[DiaryItem]
+class LogPage(BaseModel):
+    items: list[LogItem]
     total: int
 
 

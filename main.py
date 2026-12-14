@@ -7,11 +7,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from api import contact, diaries, health, profile, projects
+from api import contact, health, logs, profile, projects
 
 app = FastAPI(
     title="AI Place API",
-    description="个人主页接口：站点信息 / 作品 / 日记 / 留言",
+    description="个人主页接口：站点信息 / 作品 / 日志 / 留言",
     version="0.1.0",
 )
 
@@ -29,7 +29,7 @@ app.add_middleware(
 app.include_router(health.router, prefix="/api", tags=["health"])
 app.include_router(profile.router, prefix="/api", tags=["profile"])
 app.include_router(projects.router, prefix="/api", tags=["projects"])
-app.include_router(diaries.router, prefix="/api", tags=["diaries"])
+app.include_router(logs.router, prefix="/api", tags=["logs"])
 app.include_router(contact.router, prefix="/api", tags=["contact"])
 
 app.mount("/", StaticFiles(directory="static", html=True), name="static")

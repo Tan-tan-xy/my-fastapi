@@ -191,6 +191,7 @@
   /* 玻璃面板 */
   .hud {
     position: relative;
+    border-radius: 18px;
     border: 1px solid rgba(168, 236, 255, 0.16);
     background: linear-gradient(
       155deg,
@@ -213,15 +214,15 @@
   }
 
   .corners::before {
-    top: -1px;
-    left: -1px;
+    top: 12px;
+    left: 12px;
     border-right: 0;
     border-bottom: 0;
   }
 
   .corners::after {
-    right: -1px;
-    bottom: -1px;
+    right: 12px;
+    bottom: 12px;
     border-top: 0;
     border-left: 0;
   }
@@ -230,6 +231,7 @@
   .card {
     position: relative;
     overflow: hidden;
+    border-radius: 20px;
     border: 1px solid rgba(168, 236, 255, 0.13);
     background: linear-gradient(
       160deg,
@@ -278,16 +280,25 @@
     );
   }
 
-  /* 滚动渐入（配合 v-reveal 指令） */
+  /* 滚动渐入（配合 v-reveal 指令）
+     用 animation 而不是 transition：不会覆盖组件自己的 hover 过渡；
+     动画结束后指令会把这些类摘掉，hover 效果随即恢复。 */
   .reveal {
     opacity: 0;
-    transform: translateY(26px);
-    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: opacity, transform;
   }
 
   .reveal.is-visible {
+    animation: reveal-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--reveal-delay, 0s);
+  }
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
     opacity: 1;
     transform: none;
   }

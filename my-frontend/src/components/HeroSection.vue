@@ -5,7 +5,7 @@ import bgArt from '@/assets/background.jpg'
 
 const props = defineProps({
   profile: { type: Object, required: true },
-  stats: { type: Object, default: () => ({ works: 0, diaries: 0 }) },
+  stats: { type: Object, default: () => ({ works: 0, logs: 0 }) },
 })
 
 const socials = computed(() => props.profile.socials ?? [])
@@ -38,7 +38,7 @@ const pad = (value) => String(value).padStart(2, '0')
 
         <div class="hero__actions rise" style="animation-delay: 0.32s">
           <RouterLink class="btn btn--solid" to="/works">进入作品集</RouterLink>
-          <RouterLink class="btn" to="/diaries">翻阅日记</RouterLink>
+          <RouterLink class="btn" to="/logs">翻阅日志</RouterLink>
         </div>
 
         <dl class="hero__stats rise" style="animation-delay: 0.4s">
@@ -47,8 +47,8 @@ const pad = (value) => String(value).padStart(2, '0')
             <dt>作品</dt>
           </div>
           <div>
-            <dd>{{ pad(stats.diaries) }}</dd>
-            <dt>日记</dt>
+            <dd>{{ pad(stats.logs) }}</dd>
+            <dt>日志</dt>
           </div>
           <div>
             <dd>{{ pad(socials.length) }}</dd>

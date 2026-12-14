@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 import { apiGet } from '@/api/client'
-import DiaryCard from '@/components/DiaryCard.vue'
+import LogCard from '@/components/LogCard.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import { useAsync } from '@/composables/useAsync'
 
@@ -10,15 +10,13 @@ const PAGE_SIZE = 8
 const offset = ref(0)
 
 const { data: page, loading, error, run } = useAsync(
-  () => apiGet('/api/diaries', { limit: PAGE_SIZE, offset: offset.value }),
+  () => apiGet('/api/logs', { limit: PAGE_SIZE, offset: offset.value }),
   { items: [], total: 0 },
 )
 
 onMounted(run)
 
-const pageCount = computed(
-  () => Math.ceil(page.value.total / PAGE_SIZE) || 1,
-)
+const pageCount = computed(() => Math.ceil(page.value.total / PAGE_SIZE) || 1)
 const pageIndex = computed(() => Math.floor(offset.value / PAGE_SIZE) + 1)
 
 function turn(delta) {
@@ -31,24 +29,29 @@ function turn(delta) {
   <section class="page">
     <div class="shell">
       <header class="head">
-        <p class="eyebrow">// LOG ENTRIES</p>
-        <h1 class="head__title title-lit">日记</h1>
+        <p class="eyebrow">// DEV LOG</p>
+        <h1 class="head__title title-lit">日志</h1>
         <p class="head__desc">
-          写代码之外的碎念：一点设计、一点工程，偶尔一点深夜。
+          这个全栈网页项目的开发进度：从空目录到四个页面，一版一版记下来。
         </p>
       </header>
 
       <div class="bar">
         <span class="bar__label">ENTRY / {{ String(page.total).padStart(2, '0') }}</span>
+        <span class="bar__hint">悬停条目查看摘要</span>
       </div>
 
-      <StatePanel v-if="loading || error || !page.items.length" :loading="loading" :error="error" />
+      <StatePanel
+        v-if="loading || error || !page.items.length"
+        :loading="loading"
+        :error="error"
+      />
 
       <div v-else class="list">
-        <DiaryCard
-          v-for="(diary, index) in page.items"
-          :key="diary.id"
-          :diary="diary"
+        <LogCard
+          v-for="(log, index) in page.items"
+          :key="log.id"
+          :log="log"
           :index="index"
         />
       </div>
@@ -96,6 +99,10 @@ function turn(delta) {
 }
 
 .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   padding-block: 1rem;
   margin-bottom: 0.6rem;
   border-top: 1px solid rgba(168, 236, 255, 0.08);
@@ -107,6 +114,13 @@ function turn(delta) {
   font-size: 9px;
   letter-spacing: 0.24em;
   color: rgba(168, 236, 255, 0.55);
+}
+
+.bar__hint {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: rgba(157, 178, 205, 0.35);
 }
 
 .list {
